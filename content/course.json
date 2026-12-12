@@ -1,4 +1,10 @@
 {
+  "profile": {
+    "name": "Яна",
+    "occupation": "",
+    "goal": "",
+    "interests": []
+  },
   "words": [
     {
       "id": "bill",
@@ -293,118 +299,131 @@
     {
       "id": "need-to",
       "en": "I need to …",
-      "ru": "Сказать, какое дело нужно сделать",
+      "ru": "Мне нужно …",
       "example": "I need to cook today.",
       "wins": 0,
       "status": "новая",
+      "usage": "Сказать, какое дело нужно сделать",
       "initialStage": "new"
     },
     {
       "id": "will",
       "en": "I will …",
-      "ru": "Рассказать о плане или пообещать",
+      "ru": "Я … (сделаю / буду делать)",
       "example": "I will call you later.",
       "wins": 0,
       "status": "новая",
+      "usage": "Рассказать о плане или пообещать",
       "initialStage": "new"
     },
     {
       "id": "can-i-have",
       "en": "Can I have …?",
-      "ru": "Вежливо попросить предмет или напиток",
+      "ru": "Можно мне …?",
       "example": "Can I have the bill, please?",
       "wins": 0,
       "status": "новая",
+      "usage": "Вежливо попросить предмет или напиток",
       "initialStage": "new"
     },
     {
       "id": "would-like",
       "en": "I would like …",
-      "ru": "Вежливо сказать, чего хочется",
+      "ru": "Я бы хотела …",
       "example": "I would like a cup of tea.",
       "wins": 0,
       "status": "новая",
+      "usage": "Вежливо сказать, чего хочется",
       "initialStage": "new"
     },
     {
       "id": "can",
       "en": "I can …",
-      "ru": "Сказать, что можешь сделать",
+      "ru": "Я могу …",
       "example": "I can go later.",
       "wins": 0,
       "status": "новая",
+      "usage": "Сказать, что можешь сделать",
       "initialStage": "new"
     },
     {
       "id": "have-to",
       "en": "I have to …",
-      "ru": "Объяснить, что нужно сделать по обстоятельствам",
+      "ru": "Мне приходится … / Я должна …",
       "example": "I have to finish my work.",
       "wins": 0,
       "status": "новая",
+      "usage": "Объяснить, что нужно сделать по обстоятельствам",
       "initialStage": "new"
     },
     {
       "id": "not-sure",
       "en": "I am not sure.",
-      "ru": "Сказать, что не уверен",
+      "ru": "Я не уверена.",
       "example": "I am not sure I can go today.",
       "wins": 0,
       "status": "новая",
+      "usage": "Сказать, что не уверен",
       "initialStage": "new"
     },
     {
       "id": "will-try",
       "en": "I will try to …",
-      "ru": "Сказать, что постараешься что-то сделать",
+      "ru": "Я постараюсь …",
       "example": "I will try to call you.",
       "wins": 0,
       "status": "новая",
+      "usage": "Сказать, что постараешься что-то сделать",
       "initialStage": "new"
     },
     {
       "id": "one-more",
       "en": "one more …",
-      "ru": "Попросить ещё один предмет",
+      "ru": "ещё один / одна / одно …",
       "example": "I need one more towel.",
       "wins": 0,
       "status": "новая",
+      "usage": "Попросить ещё один предмет",
       "initialStage": "new"
     },
     {
       "id": "cup-of",
       "en": "a cup of …",
-      "ru": "Указать количество напитка",
+      "ru": "чашка …",
       "example": "Can I have a cup of tea?",
       "wins": 0,
       "status": "новая",
+      "usage": "Указать количество напитка",
       "initialStage": "new"
     },
     {
       "id": "bottle-of",
       "en": "a bottle of …",
-      "ru": "Указать количество в бутылках",
+      "ru": "бутылка …",
       "example": "I need a bottle of water.",
       "wins": 0,
       "status": "новая",
+      "usage": "Указать количество в бутылках",
       "initialStage": "new"
     },
     {
       "id": "question-for",
       "en": "a question for …",
-      "ru": "Указать, кому адресован вопрос",
+      "ru": "вопрос к …",
       "example": "I have a question for you.",
       "wins": 0,
       "status": "новая",
+      "usage": "Указать, кому адресован вопрос",
       "initialStage": "new"
     },
     {
       "id": "my-name-is",
       "en": "My name is …",
-      "ru": "Представиться и назвать своё имя",
+      "ru": "Меня зовут …",
       "example": "My name is Yana.",
       "wins": 0,
       "status": "новая",
+      "usage": "Представиться и назвать своё имя",
       "initialStage": "new"
     }
   ],

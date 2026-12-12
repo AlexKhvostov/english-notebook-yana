@@ -157,3 +157,36 @@
   .stage-summary a+a {border-left:1px solid #e0e5e8}
   .stage-summary b {font-size:21px;line-height:1.1}
   .stage-summary span {font-size:12px;color:var(--muted)}
+
+  .training-direction {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px}
+  .training-direction>span {font-size:14px;color:var(--muted)}
+  .direction-options {display:flex;border:1px solid #a6b4c3;border-radius:9px;padding:3px;background:#dde4e9}
+  .direction-options button {border:0;border-radius:6px;min-height:42px;padding:7px 15px;background:transparent;font-size:14px;font-weight:700}
+  .direction-options button[aria-pressed=true] {background:white;box-shadow:0 1px 3px #17293825;color:var(--indigo)}
+  .training-note {font-size:13px;color:var(--muted);line-height:1.45}
+  .recall-actions {display:flex;gap:4px;flex:none;padding-top:2px}
+  .recall-actions .button {width:44px;padding:4px;font-size:23px}
+  .recall-yes {background:#e1f2e8;border-color:#a5c8b2;color:#245738}
+  .recall-no {background:#fff1e9;border-color:#e0beaa;color:#854421}
+  .recall-streak {margin-top:2px;font-size:12px!important;font-variant-numeric:tabular-nums}
+  .recall-streak.ready {color:#24603a;font-weight:650}
+  button:disabled {opacity:.4;cursor:default;filter:none}
+  .study-item-example {display:grid;gap:4px;padding-block:8px}
+  .answer-line {display:flex;align-items:center;gap:8px}
+  .study-answer {flex:1;font-weight:700;font-size:17px}
+  .recall-totals {font-size:12px;color:var(--muted)}
+  .student-profile {border:1px solid #b7cbc4;border-radius:16px;padding:16px;background:linear-gradient(135deg,#e1f0e8,#f5f4ed);display:grid;gap:16px}
+  .profile-identity {display:flex;align-items:center;gap:12px}
+  .profile-avatar {width:56px;height:56px;flex:none;display:grid;place-items:center;border-radius:18px;background:#33584d;color:#fff;font-size:29px;font-weight:700}
+  .profile-eyebrow {font-size:12px;color:#52685e;margin-bottom:2px}
+  .profile-identity h2 {font-size:32px;line-height:1.1;letter-spacing:-.04em}
+  .profile-facts {margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .profile-facts dt {font-size:12px;color:#4e655b;margin-bottom:3px}
+  .profile-facts dd {margin:0;font-size:14px;font-weight:600}
+  .student-profile .unknown {font-size:13px;color:#52665d;font-weight:400;line-height:1.45}
+  .profile-interests {border-top:1px solid #c5d7ce;padding-top:11px;display:grid;gap:6px}
+  .profile-interests h3 {font-size:14px}
+  .profile-interests ul {list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .profile-interests li {display:grid;gap:1px;background:#ffffffb0;border:1px solid #c3d2c9;border-radius:9px;padding:6px 10px;font-size:14px}
+  .profile-interests small {font-size:12px;color:#52665d}
+  @media(max-width:359px){.recall-actions{gap:2px}.study-item-line{padding-inline:4px;gap:2px}.study-disclosure strong{font-size:16px}.profile-facts{grid-template-columns:1fr}}

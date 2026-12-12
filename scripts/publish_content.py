@@ -28,7 +28,7 @@ def now():
 
 
 def fingerprint():
-    files = [ROOT / "vocabulary/vocabulary.md", ROOT / "progress/topics.md", ROOT / "progress/review-queue.md"]
+    files = [ROOT / "vocabulary/vocabulary.md", ROOT / "progress/topics.md", ROOT / "progress/review-queue.md", ROOT / "course/student.md"]
     files += sorted((ROOT / "lessons").rglob("*.md"))
     files += sorted((ROOT / "homework").rglob("*.md"))
     digest = hashlib.sha256()

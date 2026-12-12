@@ -35,8 +35,10 @@ class PublicationTests(unittest.TestCase):
 | Демоключ | Форма | Когда | Пример |
 |---|---|---|---|
 """)
+            write("course/student.md", "Private notes stay here.\n\n## Для приложения\n\n```json\n" +
+                  json.dumps(dict(name="Яна", occupation="", goal="", interests=["Кино"])) + "\n```\n")
             lesson = dict(title="Example", situations="Tea", result="Independent answer",
-                          practice="New situation", words=["tea"], patterns=["need-to"], review=["tea"])
+                          practice="New situation", words=["tea"], patterns=["need-to"], review=["tea"], interests=["Кино"])
             for day, ident, demo in [("2026-12-12", "L001", True), ("2026-12-13", "L002", False)]:
                 write(f"lessons/2026/{day}.md", f"# {ident}\n\n## Для приложения\n\n```json\n" +
                       json.dumps({**lesson, "demo": demo}) + "\n```\n")
@@ -50,6 +52,9 @@ class PublicationTests(unittest.TestCase):
             self.assertTrue(demo["demo"])
             self.assertEqual(len(actual["homework"]), 3)
             self.assertEqual(actual["words"], ["tea"])
+            self.assertEqual(actual["interests"], ["Кино"])
+            self.assertEqual(snapshot["profile"]["interests"], ["Кино"])
+            self.assertNotIn("Private notes", json.dumps(snapshot))
             self.assertTrue(all(item["initialStage"] == "new"
                                 for group in ("words", "patterns") for item in snapshot[group]))
 
@@ -69,6 +74,25 @@ class PublicationTests(unittest.TestCase):
         fresh = {"words": [dict(id="renamed-tea", en="tea")], "patterns": [], "lessons": []}
         with self.assertRaisesRegex(ValueError, "Changed stable ID"):
             exporter.merge_snapshot(old, fresh)
+
+    def test_profile_updates_without_resetting_existing_material(self):
+        old = {"profile": {"name": "Яна", "interests": []},
+               "words": [dict(id="tea", en="tea", initialStage="archived")], "patterns": [], "lessons": []}
+        fresh = {"profile": {"name": "Яна", "occupation": "", "goal": "", "interests": ["Кино"]},
+                 "words": [], "patterns": [], "lessons": []}
+        result = exporter.merge_snapshot(old, fresh)
+        self.assertEqual(result["profile"]["interests"], ["Кино"])
+        self.assertEqual(result["words"][0]["initialStage"], "archived")
+
+    def test_private_profile_fields_cannot_be_exported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "course").mkdir()
+            profile = dict(name="Яна", occupation="", goal="", interests=[], private_notes="Must stay local")
+            (root / "course/student.md").write_text(
+                "## Для приложения\n\n```json\n" + json.dumps(profile) + "\n```", encoding="utf-8")
+            with patch.object(exporter, "ROOT", root), self.assertRaisesRegex(ValueError, "допустимы только"):
+                exporter.build()
 
     def test_wrong_push_destination_is_rejected_before_any_export(self):
         correct = f"https://github.com/{publisher.REPO}.git"

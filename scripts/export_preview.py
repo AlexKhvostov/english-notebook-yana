@@ -22,7 +22,8 @@ def rows(text, heading, columns):
         if not line.startswith("|"):
             break
         cells = [item.strip() for item in line.strip().strip("|").split("|")]
-        if len(cells) != columns or not all(cells):
+        allowed_columns = (columns,) if isinstance(columns, int) else columns
+        if len(cells) not in allowed_columns or not all(cells):
             raise ValueError(f"Неверные поля таблицы {heading}: {line}")
         yield cells
 
@@ -39,6 +40,8 @@ def unique(items, field):
 
 def merge_snapshot(published, fresh):
     result = {}
+    if "profile" in fresh or "profile" in published:
+        result["profile"] = fresh.get("profile", published.get("profile"))
     for group in ("words", "patterns", "lessons"):
         old = {item["id"]: item for item in published[group]}
         if len(old) != len(published[group]):
@@ -62,15 +65,47 @@ def merge_snapshot(published, fresh):
     return result
 
 
+def interest_list(values):
+    if not isinstance(values, list) or not all(isinstance(value, str) and value.strip() for value in values):
+        raise ValueError("interests должен быть списком непустых строк")
+    result = [value.strip() for value in values]
+    if len({value.casefold() for value in result}) != len(result):
+        raise ValueError("Повторный интерес")
+    return result
+
+
 def build():
+    profile = dict(name="Яна", occupation="", goal="", interests=[])
+    student = ROOT / "course/student.md"
+    if student.exists():
+        block = re.search(r"^## Для приложения\s+.*?```json\s*(.*?)\s*```", read(student), re.M | re.S)
+        if not block:
+            raise ValueError("Заполните выбранный публичный блок профиля в course/student.md")
+        data = json.loads(block[1])
+        if not isinstance(data, dict) or set(data) != set(profile):
+            raise ValueError("Профиль: допустимы только name, occupation, goal, interests")
+        for field in ("name", "occupation", "goal"):
+            if not isinstance(data[field], str):
+                raise ValueError(f"Профиль: {field} должен быть строкой")
+            profile[field] = data[field].strip()
+        if not profile["name"]:
+            raise ValueError("Профиль: укажите имя")
+        profile["interests"] = interest_list(data["interests"])
     vocab = {}
     for en, ru, example, wins, status, _ in rows(read(ROOT / "vocabulary/vocabulary.md"), "Слово / выражение", 6):
         if en in vocab:
             raise ValueError(f"Повторная запись: {en}")
         vocab[en] = dict(id=key(en), en=en, ru=ru, example=example, wins=int(wins), status=status)
     patterns, linked = [], set()
-    for ident, en, ru, example, source in rows(read(ROOT / "progress/topics.md"), "Ключ", 5):
+    for cells in rows(read(ROOT / "progress/topics.md"), "Ключ", (5, 6)):
+        if len(cells) == 6:
+            ident, en, ru, usage, example, source = cells
+        else:
+            ident, en, ru, example, source = cells
+            usage = ""
         pattern = dict(id=ident, en=en, ru=ru, example=example, wins=0, status="новая")
+        if usage:
+            pattern["usage"] = usage
         if source != "—":
             if source in linked:
                 raise ValueError(f"Повторная связь конструкции: {source}")
@@ -123,6 +158,8 @@ def build():
                 if type(data["minutes"]) is not int or data["minutes"] <= 0:
                     raise ValueError(f"{path}: проверьте minutes")
                 lesson["minutes"] = data["minutes"]
+            if "interests" in data:
+                lesson["interests"] = interest_list(data["interests"])
         homework = ROOT / "homework" / path.parent.name / path.name
         if homework.exists():
             section = re.search(r"^## Три ситуации без готового ответа\s+(.*?)(?=^## |\Z)", read(homework), re.M | re.S)
@@ -131,7 +168,7 @@ def build():
         lessons.append(lesson)
     unique(lessons, "date")
     unique(lessons, "id")
-    return dict(words=words, patterns=patterns, lessons=sorted(lessons, key=lambda item: item["date"], reverse=True))
+    return dict(profile=profile, words=words, patterns=patterns, lessons=sorted(lessons, key=lambda item: item["date"], reverse=True))
 
 
 def main():
