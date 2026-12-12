@@ -1,0 +1,20 @@
+{
+  "name": "english-notebook-yana",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 18743 --strictPort",
+    "build": "vite build",
+    "content:update": "python scripts/export_preview.py",
+    "content:check": "python scripts/export_preview.py --check"
+  },
+  "dependencies": {
+    "vue": "^3.5.0",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.0",
+    "vite": "^6.3.0"
+  }
+}

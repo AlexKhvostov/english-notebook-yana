@@ -1,0 +1,467 @@
+{
+  "words": [
+    {
+      "id": "bill",
+      "en": "bill",
+      "ru": "счёт в ресторане",
+      "example": "Can I have the bill, please?",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "towel",
+      "en": "towel",
+      "ru": "полотенце",
+      "example": "I need a towel.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "chair",
+      "en": "chair",
+      "ru": "стул",
+      "example": "I need one more chair.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "warm",
+      "en": "warm",
+      "ru": "тёплый",
+      "example": "The water is warm.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "warmer",
+      "en": "warmer",
+      "ru": "теплее",
+      "example": "I want it to be warmer.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "hot",
+      "en": "hot",
+      "ru": "горячий; жаркий",
+      "example": "The coffee is hot.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "cold",
+      "en": "cold",
+      "ru": "холодный; холодно",
+      "example": "It is cold outside.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "noisy",
+      "en": "noisy",
+      "ru": "шумный; шумно",
+      "example": "My room is noisy.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "outside",
+      "en": "outside",
+      "ru": "снаружи; на улице",
+      "example": "It is warm outside.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "soon",
+      "en": "soon",
+      "ru": "скоро",
+      "example": "I will call you soon.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "send-it-up",
+      "en": "send it up",
+      "ru": "отправить это наверх, в номер — в контексте гостиницы",
+      "example": "I'll send it up soon.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "later",
+      "en": "later",
+      "ru": "позже",
+      "example": "I will call you later.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "feed",
+      "en": "feed",
+      "ru": "кормить",
+      "example": "I need to feed my cat.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "pet",
+      "en": "pet",
+      "ru": "гладить животное",
+      "example": "I like to pet my cat.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "get-ready",
+      "en": "get ready",
+      "ru": "подготовиться; собраться",
+      "example": "I need to get ready.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "finish",
+      "en": "finish",
+      "ru": "заканчивать",
+      "example": "I need to finish my work.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "call",
+      "en": "call",
+      "ru": "звонить",
+      "example": "I need to call my friend.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "cook",
+      "en": "cook",
+      "ru": "готовить еду",
+      "example": "I need to cook today.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "relax",
+      "en": "relax",
+      "ru": "отдыхать; расслабляться",
+      "example": "I need to relax today.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "busy",
+      "en": "busy",
+      "ru": "занятый",
+      "example": "I am busy now.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "sure-not-sure",
+      "en": "sure / not sure",
+      "ru": "уверенный / не уверен",
+      "example": "I am not sure.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "try",
+      "en": "try",
+      "ru": "пытаться; постараться",
+      "example": "I will try to call you.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "text",
+      "en": "text",
+      "ru": "писать сообщение",
+      "example": "I will text you later.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "start",
+      "en": "start",
+      "ru": "начинать",
+      "example": "I will start to study soon.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "go-to-sleep",
+      "en": "go to sleep",
+      "ru": "ложиться спать; засыпать",
+      "example": "I need to go to sleep.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "pack",
+      "en": "pack",
+      "ru": "собирать вещи; упаковывать",
+      "example": "I need to pack.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "tidy-up",
+      "en": "tidy up",
+      "ru": "прибраться",
+      "example": "I need to tidy up.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "food",
+      "en": "food",
+      "ru": "еда",
+      "example": "I need to buy food.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "she",
+      "en": "she",
+      "ru": "она",
+      "example": "She is here.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "he",
+      "en": "he",
+      "ru": "он",
+      "example": "He is here.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "it",
+      "en": "it",
+      "ru": "это; он или она о предмете или животном",
+      "example": "It is a book.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "name",
+      "en": "name",
+      "ru": "имя",
+      "example": "My name is Yana.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    }
+  ],
+  "patterns": [
+    {
+      "id": "need-to",
+      "en": "I need to …",
+      "ru": "Сказать, какое дело нужно сделать",
+      "example": "I need to cook today.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "will",
+      "en": "I will …",
+      "ru": "Рассказать о плане или пообещать",
+      "example": "I will call you later.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "can-i-have",
+      "en": "Can I have …?",
+      "ru": "Вежливо попросить предмет или напиток",
+      "example": "Can I have the bill, please?",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "would-like",
+      "en": "I would like …",
+      "ru": "Вежливо сказать, чего хочется",
+      "example": "I would like a cup of tea.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "can",
+      "en": "I can …",
+      "ru": "Сказать, что можешь сделать",
+      "example": "I can go later.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "have-to",
+      "en": "I have to …",
+      "ru": "Объяснить, что нужно сделать по обстоятельствам",
+      "example": "I have to finish my work.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "not-sure",
+      "en": "I am not sure.",
+      "ru": "Сказать, что не уверен",
+      "example": "I am not sure I can go today.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "will-try",
+      "en": "I will try to …",
+      "ru": "Сказать, что постараешься что-то сделать",
+      "example": "I will try to call you.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "one-more",
+      "en": "one more …",
+      "ru": "Попросить ещё один предмет",
+      "example": "I need one more towel.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "cup-of",
+      "en": "a cup of …",
+      "ru": "Указать количество напитка",
+      "example": "Can I have a cup of tea?",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "bottle-of",
+      "en": "a bottle of …",
+      "ru": "Указать количество в бутылках",
+      "example": "I need a bottle of water.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "question-for",
+      "en": "a question for …",
+      "ru": "Указать, кому адресован вопрос",
+      "example": "I have a question for you.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    },
+    {
+      "id": "my-name-is",
+      "en": "My name is …",
+      "ru": "Представиться и назвать своё имя",
+      "example": "My name is Yana.",
+      "wins": 0,
+      "status": "новая",
+      "initialStage": "new"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "L001",
+      "date": "2026-12-12",
+      "title": "Бытовые просьбы и планы",
+      "words": [
+        "towel",
+        "feed",
+        "later",
+        "soon",
+        "finish",
+        "call",
+        "cook",
+        "relax"
+      ],
+      "patterns": [
+        "one-more",
+        "need-to",
+        "will",
+        "can-i-have",
+        "would-like",
+        "can",
+        "have-to",
+        "not-sure",
+        "will-try"
+      ],
+      "review": [
+        "feed",
+        "later",
+        "finish"
+      ],
+      "demo": true,
+      "situations": "Пример: просьба в гостинице, домашние дела и планы на вечер.",
+      "result": "Демонстрация приложения. Яна этот урок не проходила; результаты и успехи отсутствуют.",
+      "practice": "Можно попробовать материал на первом занятии после выбора сложности. Это не назначенное домашнее задание."
+    },
+    {
+      "id": "L000",
+      "date": "2026-12-11",
+      "title": "Знакомство",
+      "words": [
+        "she",
+        "he",
+        "it",
+        "name"
+      ],
+      "patterns": [
+        "my-name-is"
+      ],
+      "review": [],
+      "demo": true,
+      "situations": "Пример: назвать имя и познакомиться с местоимениями.",
+      "result": "Демонстрация приложения. Яна этот урок не проходила; результаты и успехи отсутствуют.",
+      "practice": "Можно попробовать материал на первом занятии после выбора сложности. Это не назначенное домашнее задание."
+    }
+  ]
+}
