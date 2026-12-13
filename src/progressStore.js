@@ -51,10 +51,13 @@ export function createProgressStore(storage, catalogs) {
     }
     return save({...current, [tab]:{...current[tab], [id]:stage}})
   }
-  function record(tab, id, remembered) {
+  function record(tab, id, remembered, autoArchive = false) {
     checkItem(tab, id)
     if (typeof remembered !== 'boolean') throw new Error('Нужен результат попытки')
     const current = read()
+    if (autoArchive && (tab !== 'words' || current.words[id] !== 'working')) {
+      throw new Error('Слово уже не в работе. Начни новый круг.')
+    }
     const before = current.recall[tab][id] || emptyRecall()
     const after = {
       streak:remembered ? before.streak + 1 : 0,
@@ -62,7 +65,9 @@ export function createProgressStore(storage, catalogs) {
       forgotten:before.forgotten + (remembered ? 0 : 1),
     }
     current.recall[tab][id] = after
-    return {snapshot:save(current), before, after}
+    const archived = autoArchive && after.streak >= recallTarget
+    if (archived) current.words[id] = 'archived'
+    return {snapshot:save(current), before, after, archived}
   }
   function undoRecall(tab, id, before, after) {
     checkItem(tab, id)
@@ -77,5 +82,6 @@ export function createProgressStore(storage, catalogs) {
     if (!directions.has(direction)) throw new Error('Неизвестное направление')
     return save({...read(), direction})
   }
-  return {read, initialize, setStage, record, undoRecall, setDirection}
+  const recordSwipe = (id, remembered) => record('words', id, remembered, true)
+  return {read, initialize, setStage, record, recordSwipe, undoRecall, setDirection}
 }

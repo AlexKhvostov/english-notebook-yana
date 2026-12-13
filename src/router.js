@@ -3,6 +3,7 @@ import HomeView from './views/HomeView.vue'
 import CatalogView from './views/CatalogView.vue'
 import LessonsView from './views/LessonsView.vue'
 import ReviewView from './views/ReviewView.vue'
+import SwipeView from './views/SwipeView.vue'
 import { titles } from './data.js'
 const positions = new Map()
 const router = createRouter({
@@ -14,6 +15,7 @@ const router = createRouter({
       path:'/'+tab+'/:id?', component:CatalogView, props:{tab}
     })),
     {path:'/review',component:ReviewView},
+    {path:'/swipe',component:SwipeView},
     {path:'/:pathMatch(.*)*',redirect:'/home'}
   ],
   scrollBehavior(to,from,saved) {
