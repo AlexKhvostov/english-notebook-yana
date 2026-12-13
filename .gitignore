@@ -7,3 +7,6 @@ planning/
 *.log
 __pycache__/
 *.py[cod]
+.local/
+**/firebase-english-notebook-*.json
+**/connect-yana.html

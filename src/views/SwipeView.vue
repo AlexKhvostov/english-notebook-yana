@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { words } from '../data.js'
-import { itemStage, itemRecall, recordSwipe, trainingDirection, progressError, recallTarget } from '../studyProgress.js'
+import { itemStage, itemRecall, recordSwipe, trainingDirection, progressError, recallTarget, getSwipeSession, saveSwipeSession } from '../studyProgress.js'
 import { swipeDecision, workingWordIds } from '../swipeRound.js'
 import TrainingDirection from '../components/TrainingDirection.vue'
 import AudioControls from '../components/AudioControls.vue'
@@ -49,11 +49,16 @@ function pickCurrent() {
   }
   current.value=null
 }
+function session(nextPosition=position.value,success=null) {
+  return {version:1,ids:[...round.value],index:nextPosition,completed:completed.value+Number(success!==null),
+    successes:successes.value+Number(success===true),archived:archived.value}
+}
 function startRound() {
   resetMotion(); revealed.value=false; busy.value=false
   round.value=workingWordIds(words,word=>itemStage('words',word))
   position.value=0; completed.value=0; successes.value=0; archived.value=0; announcement.value=''
   pickCurrent()
+  saveSwipeSession(session())
 }
 function advance() {
   resetMotion(); revealed.value=false; busy.value=false; position.value++
@@ -61,7 +66,9 @@ function advance() {
 }
 function grade(success, gesture=false) {
   if(!current.value || busy.value) return
-  const result=recordSwipe(current.value,success)
+  const next=session(position.value+1,success)
+  if(success && streak.value>=4)next.archived++
+  const result=recordSwipe(current.value,success,next)
   if(!result) {
     if(itemStage('words',current.value)!=='working') advance()
     else spring(0)
@@ -129,10 +136,18 @@ watch(trainingDirection,()=>{
   else { resetMotion(); revealed.value=false }
 })
 watch(working,()=>{
+  if(!current.value && !round.value.length && working.value.length && !busy.value) {startRound();return}
   if(current.value && !busy.value && !pointer && itemStage('words',current.value)!=='working') advance()
 })
 onBeforeUnmount(stopSpring)
-startRound()
+const saved=getSwipeSession()
+if(saved?.version===1 && Array.isArray(saved.ids) && (saved.ids.length>0 || !working.value.length) && new Set(saved.ids).size===saved.ids.length &&
+  saved.ids.every(id=>typeof id==='string') && Number.isInteger(saved.index) && saved.index>=0 && saved.index<=saved.ids.length &&
+  [saved.completed,saved.successes,saved.archived].every(value=>Number.isSafeInteger(value)&&value>=0)) {
+  round.value=[...saved.ids];position.value=saved.index
+  completed.value=saved.completed;successes.value=saved.successes;archived.value=saved.archived
+  pickCurrent()
+} else startRound()
 </script>
 <template>
   <section class="swipe-screen">
@@ -178,7 +193,7 @@ startRound()
       </div>
     </template>
     <div v-else class="swipe-empty">
-      <ContentPanel :title="completed ? 'Круг завершён' : 'Пока нет слов в работе'" tone="mint">
+      <ContentPanel :title="completed ? 'Круг завершён' : working.length ? 'Начнём новый круг?' : 'Пока нет слов в работе'" tone="mint">
         <div class="body">
           <p v-if="completed">{{ working.length ? 'Прогресс сохранён. Пройди оставшиеся слова ещё раз.' : 'В работе больше нет слов. Можно добавить новые из словаря.' }}</p>
           <p v-else>В словаре открой «Новые» и перенеси нужные слова в работу кнопкой →. Здесь появится колода.</p>

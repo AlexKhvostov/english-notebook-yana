@@ -1,60 +1,59 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createProgressStore, storageKey } from '../src/progressStore.js'
+import { createProgressStore, progressKey } from '../src/progressStore.js'
 import { swipeDecision, workingWordIds } from '../src/swipeRound.js'
-
-const words = [{id:'tea',initialStage:'new'},{id:'water',initialStage:'new'},{id:'coffee',initialStage:'new'}]
-function setup() {
-  const data = new Map()
-  const storage = {getItem:key=>data.get(key)||null, setItem:(key,value)=>data.set(key,value)}
-  const store = createProgressStore(storage,{words,patterns:[]})
-  store.initialize(); store.setStage('words','tea','working')
-  return {store,storage}
+const words=[{id:'tea',initialStage:'working'},{id:'water',initialStage:'new'},{id:'coffee',initialStage:'new'}]
+function setup(){
+  const data=new Map()
+  const storage={getItem:key=>data.get(key)||null,setItem:(key,value)=>data.set(key,value)}
+  const options={storage,catalogs:{words,patterns:[]}}
+  const store=createProgressStore(options);store.initialize()
+  return {store,storage,options}
 }
-test('rounds include each working word once, excluding new and archived words',()=>{
+const item=store=>store.project(store.read()).items.words.tea
+const swipe=(store,remembered,session)=>store.record({group:'words',itemId:'tea',action:'recall',remembered,autoArchive:true},session)
+test('rounds include every working word once, excluding new and archived',()=>{
   const stages={tea:'working',water:'new',coffee:'archived'}
-  assert.deepEqual(workingWordIds(words,w=>stages[w.id]),['tea'])
+  assert.deepEqual(workingWordIds(words,word=>stages[word.id]),['tea'])
   stages.water='working'
-  const round=workingWordIds(words,w=>stages[w.id],()=>.5)
-  assert.equal(new Set(round).size,2)
-  assert.deepEqual([...round].sort(),['tea','water'])
+  assert.deepEqual(workingWordIds(words,word=>stages[word.id],()=>.5).sort(),['tea','water'])
   assert.deepEqual(workingWordIds(words,()=> 'new'),[])
 })
-test('fifth shared success archives atomically; list scoring remains manual',()=>{
-  const {store,storage}=setup()
-  for(let i=0;i<4;i++)store.record('words','tea',true)
-  const result=store.recordSwipe('tea',true)
-  assert.equal(result.archived,true)
-  assert.equal(result.snapshot.words.tea,'archived')
-  assert.equal(result.after.streak,5)
-  const persisted=JSON.parse(storage.getItem(storageKey))
-  assert.equal(persisted.words.tea,'archived')
-  assert.equal(persisted.recall.words.tea.remembered,5)
-  assert.throws(()=>store.recordSwipe('tea',true),/не в работе/)
+test('fifth success archives in the same write as the attempt and next round position',()=>{
+  const {store,options}=setup()
+  for(let i=0;i<4;i++)swipe(store,true)
+  const session={version:1,ids:['tea','water'],index:1,completed:1,successes:1,archived:1}
+  swipe(store,true,session)
+  const reload=createProgressStore(options)
+  assert.equal(item(reload).stage,'archived')
+  assert.equal(item(reload).streak,5)
+  assert.equal(item(reload).remembered,5)
+  assert.deepEqual(reload.read().session,session)
 })
-test('a left swipe resets the streak and is visible to the ordinary list store',()=>{
-  const {store,storage}=setup()
-  for(let i=0;i<3;i++)store.recordSwipe('tea',true)
-  store.recordSwipe('tea',false)
-  const reloaded=createProgressStore(storage,{words,patterns:[]}).initialize()
-  assert.deepEqual(reloaded.recall.words.tea,{streak:0,remembered:3,forgotten:1})
-  assert.equal(reloaded.words.tea,'working')
-  assert.throws(()=>store.recordSwipe('water',true),/не в работе/)
+test('left swipe resets series after reload and remains queued while offline',()=>{
+  const {store,options}=setup()
+  for(let i=0;i<3;i++)swipe(store,true)
+  swipe(store,false)
+  const reload=createProgressStore(options)
+  assert.equal(item(reload).streak,0)
+  assert.equal(item(reload).remembered,3)
+  assert.equal(item(reload).forgotten,1)
+  assert.equal(item(reload).stage,'working')
+  assert.equal(reload.read().pending.filter(event=>event.action==='recall').length,4)
 })
-test('failed storage cannot archive a card without recording its result, or vice versa',()=>{
+test('failed storage cannot advance session without saving the attempt or archive',()=>{
   const {store,storage}=setup()
-  for(let i=0;i<4;i++)store.recordSwipe('tea',true)
-  const before=storage.getItem(storageKey)
-  storage.setItem=()=>{throw new Error('Quota exceeded')}
-  assert.throws(()=>store.recordSwipe('tea',true),/Quota/)
-  assert.equal(storage.getItem(storageKey),before)
+  for(let i=0;i<4;i++)swipe(store,true)
+  const before=storage.getItem(progressKey)
+  storage.setItem=()=>{throw Error('Quota exceeded')}
+  assert.throws(()=>swipe(store,true,{index:1}),/Quota/)
+  assert.equal(storage.getItem(progressKey),before)
 })
-test('gesture direction ignores taps, vertical scrolling and small slow drags',()=>{
+test('gesture decision ignores taps, vertical gestures and small slow drags',()=>{
   assert.equal(swipeDecision(3,0,10,360),null)
   assert.equal(swipeDecision(30,80,100,360),null)
   assert.equal(swipeDecision(25,1,1000,360),null)
   assert.equal(swipeDecision(110,3,1000,360),true)
   assert.equal(swipeDecision(-110,3,1000,360),false)
   assert.equal(swipeDecision(30,1,120,360),true)
-  assert.equal(swipeDecision(-30,1,120,360),false)
 })

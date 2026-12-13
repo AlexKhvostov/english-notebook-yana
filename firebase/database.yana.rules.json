@@ -1,0 +1,28 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "progress": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'eRicD9MWsfbR2gzcSEsmsfKyV142' && newData.exists()",
+      ".validate": "newData.hasChildren(['version','revision','updatedAt','items','applied']) && newData.child('version').val() === 2 && newData.child('revision').isNumber() && ((!data.exists() && newData.child('revision').val() === 1) || newData.child('revision').val() === data.child('revision').val() + 1) && newData.child('updatedAt').val() === now",
+      "items": {
+        "$kind": {
+          ".validate": "$kind === 'words' || $kind === 'patterns'",
+          "$id": {
+            ".validate": "newData.hasChildren(['stage','streak','remembered','forgotten','updatedAt']) && (newData.child('stage').val() === 'new' || newData.child('stage').val() === 'working' || newData.child('stage').val() === 'archived') && newData.child('streak').isNumber() && newData.child('streak').val() >= 0 && newData.child('streak').val() <= 5"
+          }
+        }
+      },
+      "applied": {
+        "$id": {
+          ".validate": "newData.val() === true"
+        }
+      }
+    },
+    "verification": {
+      ".read": "auth != null && auth.uid === 'eRicD9MWsfbR2gzcSEsmsfKyV142'",
+      ".write": "auth != null && auth.uid === 'eRicD9MWsfbR2gzcSEsmsfKyV142'"
+    }
+  }
+}

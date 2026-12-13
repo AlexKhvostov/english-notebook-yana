@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import ContentPanel from '../components/ContentPanel.vue'
 import StudentProfile from '../components/StudentProfile.vue'
+import ProgressSync from '../components/ProgressSync.vue'
 import { words, patterns, lessons, dayLabel } from '../data.js'
 import { review, filters } from '../state.js'
 import { itemStage, studyStages } from '../studyProgress.js'
@@ -22,6 +23,7 @@ function restart(){
 <template>
   <h1>Мой английский</h1><div class="flow">
     <StudentProfile/>
+    <ProgressSync/>
     <ContentPanel title="Занятия" tone="lilac">
       <template #extra><RouterLink to="/lessons" class="header-link">Все уроки ›</RouterLink></template>
       <div class="lesson-overview">

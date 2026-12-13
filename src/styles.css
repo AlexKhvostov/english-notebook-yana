@@ -221,7 +221,6 @@
   .swipe-last-step {min-width:39px;font-size:10px;text-align:right;white-space:nowrap}
   .swipe-card-content {display:grid;grid-template-rows:minmax(65px,.8fr) minmax(0,1.2fr);gap:8px;flex:1;min-height:0;padding:10px 18px 18px}
   .swipe-reveal {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;min-width:0;min-height:0;padding:12px 0;border:0;background:transparent;touch-action:none;text-align:center;cursor:inherit}
-  .swipe-card:not(.is-revealed) .swipe-reveal {grid-row:1/-1}
   .swipe-word {font-size:clamp(27px,7vw,40px);line-height:1.18;letter-spacing:-.035em;max-width:100%;overflow-wrap:anywhere}
   .swipe-reveal small {font-size:11px;font-weight:400;color:#6d7e71}
   .swipe-answer {display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:0;overflow:auto;text-align:center;scrollbar-width:thin}
@@ -238,3 +237,10 @@
   @media (hover:hover) and (pointer:fine){.swipe-reveal:hover{background:#ffffff20}}
   @media (prefers-reduced-motion:reduce){.swipe-stage::before,.swipe-stage::after,.swipe-stamp{transform:none}}
   @media (max-width:359px){nav a{font-size:9px}.swipe-screen{gap:6px}.swipe-card-content{padding-inline:13px}.swipe-card-top{padding-inline:13px}.is-compact .direction-options button{padding-inline:8px}.swipe-grade-buttons .button{font-size:12px}}
+
+.sync-panel{padding:15px 17px;border:1px solid #d4ddd7;border-radius:17px;background:#f5f9f6}
+.sync-line{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.sync-line span{display:grid;gap:3px}.sync-line b{font-size:15px}.sync-line small{font-size:12px;color:#637367}
+.sync-settings{display:grid;gap:10px;margin-top:15px}.sync-settings p{font-size:14px;margin:0;line-height:1.5}
+.sync-settings input{min-width:0;width:100%;box-sizing:border-box;padding:12px;border:1px solid #b8c7bc;border-radius:9px;font:inherit;background:white}
+.sync-settings label{font-size:13px}.sync-error{font-size:13px;color:#974832;margin-bottom:0}

@@ -1,96 +1,102 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createProgressStore, storageKey } from '../src/progressStore.js'
+import { createProgressStore, progressKey, legacyKey } from '../src/progressStore.js'
 import { interestSummary } from '../src/profileSummary.js'
 
-const catalogs = {words:[{id:'tea',initialStage:'new'}, {id:'water',initialStage:'new'}], patterns:[{id:'tea',initialStage:'new'}]}
+const catalogs={words:[{id:'tea',initialStage:'new'},{id:'water',initialStage:'new'}],patterns:[{id:'tea',initialStage:'new'}]}
 function fixture(initial) {
-  const data = new Map(initial ? [[storageKey, JSON.stringify(initial)]] : [])
-  const storage = {getItem:key => data.get(key) || null, setItem:(key,value) => data.set(key,value)}
-  const store = createProgressStore(storage,catalogs)
-  store.initialize()
-  return {store, storage, data}
+  const data=new Map(initial?[[legacyKey,JSON.stringify(initial)]]:[])
+  const storage={getItem:key=>data.get(key)||null,setItem:(key,value)=>data.set(key,value)}
+  const options={storage,catalogs}
+  const store=createProgressStore(options);store.initialize()
+  return {store,storage,data,options}
 }
+const projected=store=>store.project(store.read())
+const item=(store,group='words',id='tea')=>projected(store).items[group][id]
+const recall=(store,remembered,group='words')=>store.record({group,itemId:'tea',action:'recall',remembered,autoArchive:false})
 
-test('old archives and working items survive migration and later content defaults', () => {
-  const {store, storage} = fixture({version:1,words:{tea:'archived'},patterns:{tea:'working'}})
-  assert.equal(store.read().words.tea, 'archived')
-  assert.equal(store.read().patterns.tea, 'working')
-  assert.equal(store.read().words.water, 'new')
-  assert.equal(store.read().direction, 'en-ru')
-  const next = createProgressStore(storage,{...catalogs,words:[{id:'tea',initialStage:'new'},{id:'coffee',initialStage:'new'}]})
-  assert.equal(next.initialize().words.tea,'archived')
-  assert.equal(next.read().words.water,'new')
-  assert.equal(next.read().words.coffee,'new')
+test('migration preserves archive, totals, capped series, direction and original backup',()=>{
+  const legacy={version:1,words:{tea:'archived'},patterns:{tea:'working'},direction:'ru-en',recall:{words:{tea:{streak:7,remembered:12,forgotten:2}}}}
+  const {store,storage}=fixture(legacy)
+  assert.deepEqual(item(store),{stage:'archived',streak:5,last:'remembered',remembered:12,forgotten:2,updatedAt:0})
+  assert.equal(store.read().direction,'ru-en')
+  assert.equal(item(store,'patterns').stage,'working')
+  assert.deepEqual(JSON.parse(storage.getItem(legacyKey)),legacy)
+  const next=createProgressStore({storage,catalogs:{...catalogs,words:[{id:'tea',initialStage:'new'},{id:'coffee',initialStage:'new'}]}})
+  next.initialize()
+  assert.equal(item(next).stage,'archived')
+  assert.equal(projected(next).items.words.water.stage,'new')
+  assert.equal(projected(next).items.words.coffee.stage,'new')
 })
 
-test('a miss breaks the consecutive series; five new successes unlock manual archive', () => {
-  const {store} = fixture()
-  for(let i=0;i<4;i++) store.record('words','tea',true)
-  assert.throws(()=>store.setStage('words','tea','archived'),/пять/)
-  store.record('words','tea',false)
-  for(let i=0;i<4;i++) store.record('words','tea',true)
-  assert.throws(()=>store.setStage('words','tea','archived'),/пять/)
-  store.record('words','tea',true)
-  assert.deepEqual(store.read().recall.words.tea,{streak:5,remembered:9,forgotten:1})
-  assert.equal(store.read().words.tea,'new')
-  assert.equal(store.setStage('words','tea','archived').words.tea,'archived')
-  assert.equal(store.record('words','tea',false).snapshot.words.tea,'archived')
+test('a miss breaks the consecutive series; list scoring leaves archive manual',()=>{
+  const {store}=fixture()
+  for(let i=0;i<4;i++)recall(store,true)
+  recall(store,false)
+  for(let i=0;i<4;i++)recall(store,true)
+  store.record({group:'words',itemId:'tea',action:'stage',stage:'archived'})
+  assert.equal(item(store).stage,'new')
+  recall(store,true)
+  assert.equal(item(store).remembered,9)
+  assert.equal(item(store).forgotten,1)
+  assert.equal(item(store).streak,5)
+  store.record({group:'words',itemId:'tea',action:'stage',stage:'archived'})
+  assert.equal(item(store).stage,'archived')
+  recall(store,false)
+  assert.equal(item(store).stage,'archived')
 })
 
-test('real lesson updates activate seeded new cards without resetting personal choices', () => {
-  const {store,storage} = fixture()
-  store.setStage('words','water','working')
-  const legacy=JSON.parse(storage.getItem(storageKey))
-  legacy.patterns.tea='archived'
-  storage.setItem(storageKey,JSON.stringify(legacy))
-  const taught = {words:catalogs.words.map(item=>({...item,status:'в работе',initialStage:'new'})),
-    patterns:[{id:'tea',status:'в работе',initialStage:'new'}]}
-  const next=createProgressStore(storage,taught).initialize()
-  assert.equal(next.words.tea,'working')
-  assert.equal(next.words.water,'working')
-  assert.equal(next.patterns.tea,'archived')
-  assert.deepEqual(next.recall,{words:{},patterns:{}})
+test('real lesson updates activate only new cards and retain working and archives',()=>{
+  const {store,storage}=fixture({version:1,words:{water:'working'},patterns:{tea:'archived'}})
+  const taught={words:catalogs.words.map(value=>({...value,status:'в работе'})),patterns:[{id:'tea',status:'в работе'}]}
+  const next=createProgressStore({storage,catalogs:taught});next.initialize()
+  assert.equal(item(next).stage,'working')
+  assert.equal(item(next,'patterns').stage,'archived')
+  assert.equal(projected(next).items.words.water.stage,'working')
 })
 
-test('directions share a series; catalogs are separate; interleaved tab writes are retained', () => {
-  const {store,storage} = fixture()
-  const otherTab = createProgressStore(storage,catalogs)
-  store.record('words','tea',true)
-  otherTab.setDirection('ru-en')
-  otherTab.record('patterns','tea',false)
-  store.record('words','tea',true)
-  const reloaded = createProgressStore(storage,catalogs).initialize()
-  assert.equal(reloaded.direction,'ru-en')
-  assert.equal(reloaded.recall.words.tea.streak,2)
-  assert.equal(reloaded.recall.patterns.tea.forgotten,1)
+test('direction is local, catalogs separate, interleaved tab writes retained',()=>{
+  const {store,options}=fixture()
+  const other=createProgressStore(options)
+  recall(store,true)
+  other.update(state=>{state.direction='ru-en'})
+  recall(other,false,'patterns');recall(store,true)
+  const reloaded=createProgressStore(options);reloaded.initialize()
+  assert.equal(reloaded.read().direction,'ru-en')
+  assert.equal(item(reloaded).streak,2)
+  assert.equal(item(reloaded,'patterns').forgotten,1)
 })
 
-test('undo restores a mistaken attempt without overwriting later changes', () => {
-  const {store} = fixture()
-  store.record('words','tea',true)
-  const miss = store.record('words','tea',false)
-  assert.equal(store.undoRecall('words','tea',miss.before,miss.after).recall.words.tea.streak,1)
-  const first = store.record('words','tea',true)
-  store.record('words','tea',true)
-  assert.throws(()=>store.undoRecall('words','tea',first.before,first.after),/новые отметки/)
+test('undo restores counts but is rejected after a newer attempt, also on replay',()=>{
+  const {store}=fixture()
+  recall(store,true)
+  const before={streak:1,remembered:1,forgotten:0}
+  recall(store,false)
+  const after={streak:0,remembered:1,forgotten:1}
+  store.record({group:'words',itemId:'tea',action:'undo',before,after})
+  assert.equal(item(store).streak,1)
+  assert.equal(item(store).forgotten,0)
+  recall(store,true)
+  store.record({group:'words',itemId:'tea',action:'undo',before,after})
+  assert.equal(item(store).streak,2)
+  assert.equal(projected(store).recent.at(-1).accepted,false)
 })
 
-test('corrupt or blocked storage does not silently erase existing data', () => {
-  const {data,storage} = fixture()
-  data.set(storageKey,'broken json')
-  assert.throws(()=>createProgressStore(storage,catalogs).initialize())
-  assert.equal(data.get(storageKey),'broken json')
-  const {store,storage:blocked} = fixture()
-  const before=blocked.getItem(storageKey)
-  blocked.setItem=()=>{throw new Error('Storage blocked')}
-  assert.throws(()=>store.record('words','tea',true),/blocked/)
-  assert.equal(blocked.getItem(storageKey),before)
+test('corrupt or blocked storage does not erase data; invalid event is not persisted',()=>{
+  const {store,data,storage,options}=fixture()
+  data.set(progressKey,'broken json')
+  assert.throws(()=>createProgressStore(options).initialize())
+  assert.equal(data.get(progressKey),'broken json')
+  const next=fixture()
+  const before=next.storage.getItem(progressKey)
+  assert.throws(()=>next.store.record({group:'words',itemId:'../bad',action:'recall',remembered:true,autoArchive:true}))
+  assert.equal(next.storage.getItem(progressKey),before)
+  next.storage.setItem=()=>{throw Error('Storage blocked')}
+  assert.throws(()=>recall(next.store,true),/blocked/)
+  assert.equal(next.storage.getItem(progressKey),before)
 })
 
-test('interest statistics count actual lessons once per interest and exclude demos', () => {
-  const lessons=[{demo:true, interests:['Кино']},{interests:['Кино','кино']},{interests:['Кино','Музыка']},{}]
-  assert.deepEqual(interestSummary(lessons,['Кино','Музыка','Книги']),[
-    {name:'Кино',count:2},{name:'Музыка',count:1},{name:'Книги',count:0},
-  ])
+test('interest statistics count actual lessons once per interest and exclude demos',()=>{
+  const lessons=[{demo:true,interests:['Кино']},{interests:['Кино','кино']},{interests:['Кино','Музыка']},{}]
+  assert.deepEqual(interestSummary(lessons,['Кино','Музыка','Книги']),[{name:'Кино',count:2},{name:'Музыка',count:1},{name:'Книги',count:0}])
 })

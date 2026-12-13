@@ -1,95 +1,59 @@
-export const storageKey = 'english-notebook-yana.word-status.v1'
-export const recallTarget = 5
-const stages = new Set(['new', 'working', 'archived'])
-const directions = new Set(['en-ru', 'ru-en'])
-const emptyRecall = () => ({streak:0, remembered:0, forgotten:0})
-const isMap = value => value && typeof value === 'object' && !Array.isArray(value)
-const count = value => Number.isSafeInteger(value) && value >= 0 ? value : 0
+import { emptyProgress, normalizeProgress, projectProgress, legacyEvents, validateEvent, groups, copy } from './progressModel.js'
+export const progressKey='english-notebook-yana.progress.v2'
+export const legacyKey='english-notebook-yana.word-status.v1'
+export const recallTarget=5
 
-// Independent of Vue: old bookmarks and new training share one atomic write.
-export function createProgressStore(storage, catalogs) {
+export function createProgressStore({storage,catalogs,now=Date.now,uuid=()=>crypto.randomUUID(),changed=()=>{}}) {
+  const event = fields => ({id:uuid(),at:now(),...fields})
   function read() {
-    const saved = JSON.parse(storage.getItem(storageKey) || '{"version":1,"words":{}}')
-    if (saved?.version !== 1 || !isMap(saved.words) ||
-        (saved.patterns != null && !isMap(saved.patterns))) throw new Error('Неверный формат отметок')
-    const validStages = entries => Object.fromEntries(Object.entries(entries).filter(([id, value]) => id && stages.has(value)))
-    const validRecall = entries => Object.fromEntries(Object.entries(isMap(entries) ? entries : {})
-      .filter(([id, value]) => id && isMap(value))
-      .map(([id, value]) => [id, {streak:count(value.streak), remembered:count(value.remembered), forgotten:count(value.forgotten)}]))
-    return {
-      words:validStages(saved.words), patterns:validStages(saved.patterns || {}),
-      direction:directions.has(saved.direction) ? saved.direction : 'en-ru',
-      recall:{words:validRecall(saved.recall?.words), patterns:validRecall(saved.recall?.patterns)},
+    const value=storage.getItem(progressKey)
+    if (!value) {
+      const legacy=JSON.parse(storage.getItem(legacyKey) || 'null')
+      return {version:2,base:emptyProgress(),pending:legacyEvents(legacy,event),direction:legacy?.direction==='ru-en'?'ru-en':'en-ru',session:null,binding:null,lastSync:0}
     }
+    const state=JSON.parse(value)
+    if (state.version!==2 || !Array.isArray(state.pending)) throw Error('Неверное локальное хранилище')
+    state.base=normalizeProgress(state.base)
+    state.pending.forEach(validateEvent)
+    state.direction=state.direction==='ru-en'?'ru-en':'en-ru'
+    return state
   }
-  function save(value) {
-    storage.setItem(storageKey, JSON.stringify({version:1, ...value}))
-    return value
+  function write(state) {
+    const projected=projectProgress(state.base,state.pending)
+    storage.setItem(progressKey,JSON.stringify(state))
+    changed(state,projected)
+    return state
   }
-  function checkItem(tab, id) {
-    if (!catalogs[tab]?.some(item => item.id === id)) throw new Error('Запись не найдена')
-  }
+  function update(change) { const state=read();change(state);return write(state) }
   function initialize() {
-    const current = read()
-    let changed = false
-    for (const tab of ['words', 'patterns']) {
-      for (const item of catalogs[tab]) {
-        // Seeded new cards become usable after actual lessons. Personal working
-        // and archived choices still take priority over content updates.
-        const practised = ['в работе', 'на проверке', 'закреплена'].includes(item.status)
-        if (practised && (!current[tab][item.id] || current[tab][item.id] === 'new')) {
-          current[tab][item.id] = 'working'
-          changed = true
-          continue
+    return update(state=>{
+      const projected=projectProgress(state.base,state.pending)
+      for (const group of groups) for (const item of catalogs[group]) {
+        if (!projected.items[group][item.id]) {
+          const practised=['в работе','на проверке','закреплена'].includes(item.status)
+          state.pending.push(event({group,itemId:item.id,action:'seed',stage:practised?'working':item.initialStage || (item.status==='новая'?'new':'working'),streak:0,last:null}))
+        } else if (projected.items[group][item.id].stage==='new' && ['в работе','на проверке','закреплена'].includes(item.status)) {
+          state.pending.push(event({group,itemId:item.id,action:'stage',stage:'working'}))
         }
-        if (current[tab][item.id]) continue
-        current[tab][item.id] = item.initialStage || (item.status === 'новая' ? 'new' : 'working')
-        changed = true
       }
-    }
-    return changed ? save(current) : current
+    })
   }
-  function setStage(tab, id, stage, restore = false) {
-    checkItem(tab, id)
-    if (!stages.has(stage)) throw new Error('Неизвестное состояние')
-    const current = read()
-    if (stage === 'archived' && current[tab][id] !== 'archived' && !restore &&
-        (current.recall[tab][id]?.streak || 0) < recallTarget) {
-      throw new Error('Для архива нужно вспомнить запись пять раз подряд.')
-    }
-    return save({...current, [tab]:{...current[tab], [id]:stage}})
+  function record(fields,session) {
+    const action=event(fields)
+    update(state=>{state.pending.push(action);if(session!==undefined)state.session=copy(session)})
+    return action
   }
-  function record(tab, id, remembered, autoArchive = false) {
-    checkItem(tab, id)
-    if (typeof remembered !== 'boolean') throw new Error('Нужен результат попытки')
-    const current = read()
-    if (autoArchive && (tab !== 'words' || current.words[id] !== 'working')) {
-      throw new Error('Слово уже не в работе. Начни новый круг.')
-    }
-    const before = current.recall[tab][id] || emptyRecall()
-    const after = {
-      streak:remembered ? before.streak + 1 : 0,
-      remembered:before.remembered + (remembered ? 1 : 0),
-      forgotten:before.forgotten + (remembered ? 0 : 1),
-    }
-    current.recall[tab][id] = after
-    const archived = autoArchive && after.streak >= recallTarget
-    if (archived) current.words[id] = 'archived'
-    return {snapshot:save(current), before, after, archived}
+  function acknowledge(remote,sentIds,binding) {
+    return update(state=>{
+      if (state.binding && state.binding!==binding) throw Error('Подключён другой блокнот')
+      const normalized=normalizeProgress(remote)
+      // Another tab can already have received a later response.
+      if (normalized.revision>=state.base.revision || state.binding!==binding) state.base=normalized
+      const sent=new Set(sentIds)
+      state.pending=state.pending.filter(action=>!(sent.has(action.id) && normalized.applied[action.id]))
+      state.binding=binding
+      state.lastSync=now()
+    })
   }
-  function undoRecall(tab, id, before, after) {
-    checkItem(tab, id)
-    const current = read()
-    if (JSON.stringify(current.recall[tab][id]) !== JSON.stringify(after)) {
-      throw new Error('После этой попытки уже появились новые отметки. Отменить её нельзя.')
-    }
-    current.recall[tab][id] = before
-    return save(current)
-  }
-  function setDirection(direction) {
-    if (!directions.has(direction)) throw new Error('Неизвестное направление')
-    return save({...read(), direction})
-  }
-  const recordSwipe = (id, remembered) => record('words', id, remembered, true)
-  return {read, initialize, setStage, record, recordSwipe, undoRecall, setDirection}
+  return {read,write,update,initialize,record,acknowledge,project:state=>projectProgress(state.base,state.pending)}
 }
