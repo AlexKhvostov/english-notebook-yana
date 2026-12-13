@@ -71,8 +71,6 @@ export function applyEvent(progress,event) {
         Object.assign(item,event.before)
         item.last=event.before.streak>0?'remembered':event.before.forgotten>0?'forgotten':null
       }
-    } else if (event.action==='stage' && event.stage==='archived' && item.stage!=='archived' && item.streak<5) {
-      accepted=false
     } else item.stage=event.stage
     if (accepted) item.updatedAt=event.at
     progress.recent.push({id:event.id,group:event.group,itemId:event.itemId,action:event.action,

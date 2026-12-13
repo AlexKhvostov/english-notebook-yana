@@ -35,7 +35,7 @@ test('a miss breaks the consecutive series; list scoring leaves archive manual',
   recall(store,false)
   for(let i=0;i<4;i++)recall(store,true)
   store.record({group:'words',itemId:'tea',action:'stage',stage:'archived'})
-  assert.equal(item(store).stage,'new')
+  assert.equal(item(store).stage,'archived')
   recall(store,true)
   assert.equal(item(store).remembered,9)
   assert.equal(item(store).forgotten,1)
@@ -44,6 +44,20 @@ test('a miss breaks the consecutive series; list scoring leaves archive manual',
   assert.equal(item(store).stage,'archived')
   recall(store,false)
   assert.equal(item(store).stage,'archived')
+})
+
+test('manual archive at zero streak survives acknowledgement for words and patterns without adding wins',()=>{
+  const {store,options}=fixture()
+  for(const group of ['words','patterns'])store.record({group,itemId:'tea',action:'stage',stage:'archived'})
+  const state=store.read(),remote=store.project(state)
+  remote.revision=1
+  store.acknowledge(remote,state.pending.map(event=>event.id),'yana')
+  const reload=createProgressStore(options)
+  for(const group of ['words','patterns']) {
+    assert.equal(item(reload,group).stage,'archived')
+    assert.equal(item(reload,group).streak,0)
+    assert.equal(item(reload,group).remembered,0)
+  }
 })
 
 test('real lesson updates activate only new cards and retain working and archives',()=>{

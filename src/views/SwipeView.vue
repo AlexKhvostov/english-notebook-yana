@@ -4,7 +4,7 @@ import { words } from '../data.js'
 import { itemStage, itemRecall, recordSwipe, trainingDirection, progressError, recallTarget, getSwipeSession, saveSwipeSession } from '../studyProgress.js'
 import { swipeDecision, workingWordIds } from '../swipeRound.js'
 import TrainingDirection from '../components/TrainingDirection.vue'
-import AudioControls from '../components/AudioControls.vue'
+import SpeechButton from '../components/SpeechButton.vue'
 import ContentPanel from '../components/ContentPanel.vue'
 
 const cardElement = ref(null)
@@ -156,7 +156,7 @@ if(saved?.version===1 && Array.isArray(saved.ids) && (saved.ids.length>0 || !wor
       <TrainingDirection compact/>
       <button class="swipe-help-button" :aria-expanded="helpOpen" aria-controls="swipe-help" aria-label="Как пользоваться свайпом" @click="helpOpen=!helpOpen">?</button>
       <div v-if="helpOpen" id="swipe-help" class="swipe-help">
-        <p>Нажми на карточку, чтобы открыть или скрыть перевод, пример и звук.</p>
+        <p>Нажми на карточку, чтобы открыть или скрыть перевод и пример. Кнопка звука доступна сразу.</p>
         <p>Смахни вправо — вспомнила, влево — не вспомнила. Пять верных ответов подряд отправят слово в архив.</p>
         <p>Здесь только слова «В работе». Можно пользоваться кнопками или стрелками ← → в фокусе карточки.</p>
         <p v-if="current">Карточка {{ position+1 }} из {{ round.length }} · В работе: {{ working.length }}</p>
@@ -171,6 +171,7 @@ if(saved?.version===1 && Array.isArray(saved.ids) && (saved.ids.length>0 || !wor
             <span class="swipe-streak-count">{{ progress }}/5</span>
             <div class="swipe-progress" role="progressbar" aria-label="Верных ответов подряд" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="5"><span v-for="n in 5" :key="n" :class="{filled:n<=progress}"/></div>
             <small class="swipe-last-step">{{ streak>=4 ? 'Ещё один — в архив' : 'подряд' }}</small>
+            <SpeechButton :text="current.en" label="Слушать слово" compact/>
           </div>
           <span class="swipe-stamp stamp-no" aria-hidden="true" :style="{opacity:Math.min(1,Math.max(0,-dragX/70))}">Не вспомнила</span>
           <span class="swipe-stamp stamp-yes" aria-hidden="true" :style="{opacity:Math.min(1,Math.max(0,dragX/70))}">Вспомнила</span>
@@ -182,7 +183,7 @@ if(saved?.version===1 && Array.isArray(saved.ids) && (saved.ids.length>0 || !wor
             <div v-if="revealed" id="swipe-answer" class="swipe-answer" :key="current.id+trainingDirection">
               <p class="swipe-translation" :lang="englishFirst?'ru':'en'">{{ englishFirst?current.ru:current.en }}</p>
               <p class="quote" lang="en">{{ current.example }}</p>
-              <AudioControls :text="current.en" :example="current.example"/>
+              <SpeechButton :text="current.example" label="Слушать пример"/>
             </div>
           </div>
         </article>

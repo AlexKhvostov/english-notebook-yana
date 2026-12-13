@@ -43,10 +43,6 @@ export const setTrainingDirection=direction=>attempt(()=>{
 })
 export function setItemStage(tab,item,stage,restore=false) {
   if (!known(tab,item) || !studyStages.some(value=>value.id===stage)) return false
-  if (stage==='archived' && !restore && itemStage(tab,item)!=='archived' && recallResult(tab,item).streak<5) {
-    progressError.value='Для архива нужно вспомнить запись пять раз подряд.'
-    return false
-  }
   return attempt(()=>store.record({group:tab,itemId:item.id,action:restore?'restore':'stage',stage}))
 }
 export function recordRecall(tab,item,remembered,{autoArchive=false,session}={}) {

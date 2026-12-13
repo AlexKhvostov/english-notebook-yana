@@ -88,7 +88,7 @@ function resetSearch() { filters[props.tab] = '' }
   <h1>{{ titles[tab] }}</h1>
   <div class="flow">
     <TrainingDirection/>
-    <p class="training-note">Раскрой строку, чтобы проверить перевод. ✓ — вспомнила, × — не вспомнила. После 5 успехов подряд можно в архив.</p>
+    <p class="training-note">Раскрой строку, чтобы проверить перевод. ✓ — вспомнила, × — не вспомнила. В архив можно перенести в любой момент.</p>
     <RouterLink v-if="sourceLesson" class="back" :to="'/lessons/'+sourceLesson.id">‹ К уроку за {{ dayLabel(sourceLesson.date) }}</RouterLink>
     <div class="stage-tabs" aria-label="Состояние материала">
       <button v-for="stage in studyStages" :key="stage.id" :id="selectedStage===stage.id?'active-word-stage':undefined" :aria-pressed="selectedStage===stage.id" @click="selectStage(stage.id)">{{ stage.label }} <span>{{ stageCounts[stage.id] }}</span></button>
