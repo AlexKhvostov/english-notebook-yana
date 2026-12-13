@@ -95,7 +95,10 @@ def build():
     for en, ru, example, wins, status, _ in rows(read(ROOT / "vocabulary/vocabulary.md"), "Слово / выражение", 6):
         if en in vocab:
             raise ValueError(f"Повторная запись: {en}")
-        vocab[en] = dict(id=key(en), en=en, ru=ru, example=example, wins=int(wins), status=status)
+        wins = int(wins)
+        if wins < 0 or status not in ("новая", "в работе", "на проверке", "закреплена"):
+            raise ValueError(f"Проверьте статус и счётчик: {en}")
+        vocab[en] = dict(id=key(en), en=en, ru=ru, example=example, wins=wins, status=status)
     patterns, linked = [], set()
     for cells in rows(read(ROOT / "progress/topics.md"), "Ключ", (5, 6)):
         if len(cells) == 6:
@@ -168,6 +171,14 @@ def build():
         lessons.append(lesson)
     unique(lessons, "date")
     unique(lessons, "id")
+    for pattern in patterns:
+        dates = {lesson["date"] for lesson in lessons
+                 if not lesson.get("demo") and pattern["id"] in lesson["patterns"]}
+        if dates:
+            pattern["practiceDays"] = len(dates)
+            if pattern["status"] == "новая":
+                pattern["status"] = "в работе"
+                pattern["initialStage"] = "working"
     return dict(profile=profile, words=words, patterns=patterns, lessons=sorted(lessons, key=lambda item: item["date"], reverse=True))
 
 

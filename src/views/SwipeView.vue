@@ -11,7 +11,7 @@ const cardElement = ref(null)
 const current = shallowRef(null)
 const round = ref([]), position = ref(0), revealed = ref(false), busy = ref(false)
 const completed = ref(0), successes = ref(0), archived = ref(0), announcement = ref('')
-const dragX = ref(0)
+const dragX = ref(0), helpOpen = ref(false)
 const working = computed(() => words.filter(word => itemStage('words',word)==='working'))
 const englishFirst = computed(() => trainingDirection.value==='en-ru')
 const streak = computed(() => current.value ? itemRecall('words',current.value).streak : 0)
@@ -77,19 +77,18 @@ function grade(success, gesture=false) {
   } else advance()
 }
 function down(event) {
-  if(!event.isPrimary || pointer || busy.value || event.button!==0 ||
+  if(!event.isPrimary || pointer || busy.value || (event.pointerType==='mouse' && event.button!==0) ||
     event.target.closest('.speech-control')) return
   stopSpring()
   pointer={id:event.pointerId,startX:event.clientX,startY:event.clientY,time:event.timeStamp,origin:x,dragged:false}
+  cardElement.value?.setPointerCapture(event.pointerId)
 }
 function drag(event) {
   if(!pointer || event.pointerId!==pointer.id) return
   const dx=event.clientX-pointer.startX, dy=event.clientY-pointer.startY
   if(!pointer.dragged) {
-    if(Math.abs(dy)>10 && Math.abs(dy)>Math.abs(dx)) { pointer=null; spring(0); return }
-    if(Math.abs(dx)<8) return
+    if(Math.hypot(dx,dy)<8) return
     pointer.dragged=true
-    cardElement.value?.setPointerCapture(event.pointerId)
   }
   const width=cardElement.value?.offsetWidth || 360
   const raw=pointer.origin+dx
@@ -136,48 +135,57 @@ onBeforeUnmount(stopSpring)
 startRound()
 </script>
 <template>
-  <h1>Свайп</h1>
-  <div class="flow swipe-view">
-    <TrainingDirection/>
-    <p class="training-note">Слова из «В работе». Нажми на карточку, проверь перевод и смахни: ← не вспомнила · вспомнила →</p>
+  <section class="swipe-screen">
+    <div class="swipe-toolbar">
+      <h1>Свайп</h1>
+      <TrainingDirection compact/>
+      <button class="swipe-help-button" :aria-expanded="helpOpen" aria-controls="swipe-help" aria-label="Как пользоваться свайпом" @click="helpOpen=!helpOpen">?</button>
+      <div v-if="helpOpen" id="swipe-help" class="swipe-help">
+        <p>Нажми на карточку, чтобы открыть или скрыть перевод, пример и звук.</p>
+        <p>Смахни вправо — вспомнила, влево — не вспомнила. Пять верных ответов подряд отправят слово в архив.</p>
+        <p>Здесь только слова «В работе». Можно пользоваться кнопками или стрелками ← → в фокусе карточки.</p>
+        <p v-if="current">Карточка {{ position+1 }} из {{ round.length }} · В работе: {{ working.length }}</p>
+      </div>
+    </div>
     <p v-if="progressError" role="alert" class="save-error">{{ progressError }}</p>
-    <p class="swipe-announcement" role="status" aria-live="polite">{{ announcement || 'Пять верных ответов подряд — и слово в архиве.' }}</p>
+    <p class="sr-only" role="status" aria-live="polite">{{ announcement }}</p>
     <template v-if="current">
-      <div class="swipe-round-count">Карточка {{ position+1 }} из {{ round.length }}<span>В работе: {{ working.length }}</span></div>
       <div class="swipe-stage">
-        <article ref="cardElement" class="swipe-card" :class="{'is-dragging':pointer, 'is-revealed':revealed}" aria-label="Карточка слова" @pointerdown="down" @pointermove="drag" @pointerup="up" @pointercancel="cancel" @lostpointercapture="cancel" @click="tapCard" @keydown="keyboard">
+        <article ref="cardElement" class="swipe-card" :class="{'is-revealed':revealed}" aria-label="Карточка слова" :draggable="false" @dragstart.prevent @pointerdown="down" @pointermove="drag" @pointerup="up" @pointercancel="cancel" @lostpointercapture="cancel" @click="tapCard" @keydown="keyboard">
           <div class="swipe-card-top">
-            <div class="swipe-streak-copy"><span>{{ progress }} из 5 подряд</span><span>{{ englishFirst?'EN → RU':'RU → EN' }}</span></div>
+            <span class="swipe-streak-count">{{ progress }}/5</span>
             <div class="swipe-progress" role="progressbar" aria-label="Верных ответов подряд" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="5"><span v-for="n in 5" :key="n" :class="{filled:n<=progress}"/></div>
-            <p v-if="streak>=4" class="swipe-last-step">{{ streak>=5 ? 'Верный ответ — и в архив' : 'Ещё один верный ответ — и в архив' }}</p>
+            <small class="swipe-last-step">{{ streak>=4 ? 'Ещё один — в архив' : 'подряд' }}</small>
           </div>
           <span class="swipe-stamp stamp-no" aria-hidden="true" :style="{opacity:Math.min(1,Math.max(0,-dragX/70))}">Не вспомнила</span>
           <span class="swipe-stamp stamp-yes" aria-hidden="true" :style="{opacity:Math.min(1,Math.max(0,dragX/70))}">Вспомнила</span>
-          <button class="swipe-reveal" :disabled="busy" :aria-expanded="revealed" aria-controls="swipe-answer" @click.stop="reveal">
-            <strong class="swipe-word" :lang="englishFirst?'en':'ru'">{{ englishFirst?current.en:current.ru }}</strong>
-            <small>{{ revealed?'Скрыть перевод':'Нажми, чтобы увидеть перевод' }}</small>
-          </button>
-          <div v-if="revealed" id="swipe-answer" class="swipe-answer" :key="current.id+trainingDirection">
-            <p class="swipe-translation" :lang="englishFirst?'ru':'en'">{{ englishFirst?current.ru:current.en }}</p>
-            <p class="quote" lang="en">{{ current.example }}</p>
-            <AudioControls :text="current.en" :example="current.example"/>
+          <div class="swipe-card-content">
+            <button class="swipe-reveal" :disabled="busy" :aria-expanded="revealed" aria-controls="swipe-answer" @click.stop="reveal">
+              <strong class="swipe-word" :lang="englishFirst?'en':'ru'">{{ englishFirst?current.en:current.ru }}</strong>
+              <small>{{ revealed?'Нажми, чтобы скрыть':'Нажми, чтобы проверить' }}</small>
+            </button>
+            <div v-if="revealed" id="swipe-answer" class="swipe-answer" :key="current.id+trainingDirection">
+              <p class="swipe-translation" :lang="englishFirst?'ru':'en'">{{ englishFirst?current.ru:current.en }}</p>
+              <p class="quote" lang="en">{{ current.example }}</p>
+              <AudioControls :text="current.en" :example="current.example"/>
+            </div>
           </div>
-          <div class="swipe-card-foot" aria-hidden="true"><span>← Не вспомнила</span><span>Вспомнила →</span></div>
         </article>
       </div>
       <div class="swipe-grade-buttons">
         <button class="button recall-no" :disabled="busy" @click="grade(false)">← Не вспомнила</button>
         <button class="button recall-yes" :disabled="busy" @click="grade(true)">Вспомнила →</button>
       </div>
-      <p class="swipe-keyboard-note">Можно использовать кнопки или стрелки ← →, когда карточка в фокусе.</p>
     </template>
-    <ContentPanel v-else :title="completed ? 'Круг завершён' : 'Пока нет слов в работе'" tone="mint">
-      <div class="body">
-        <template v-if="completed"><p>Вспомнила: {{ successes }} · Не вспомнила: {{ completed-successes }}</p><p>Отправлено в архив: {{ archived }}</p><p>{{ working.length ? 'Серия каждого слова сохранена. Можно пройти оставшиеся слова ещё раз.' : 'В работе больше нет слов. Можно добавить новые из словаря.' }}</p></template>
-        <p v-else>В словаре открой «Новые» и перенеси нужные слова в работу кнопкой →. Здесь появятся только эти слова.</p>
-        <button v-if="working.length" class="button primary" @click="startRound">{{ completed?'Ещё круг':'Начать круг' }}</button>
-        <RouterLink class="button" to="/words">Открыть словарь</RouterLink>
-      </div>
-    </ContentPanel>
-  </div>
+    <div v-else class="swipe-empty">
+      <ContentPanel :title="completed ? 'Круг завершён' : 'Пока нет слов в работе'" tone="mint">
+        <div class="body">
+          <p v-if="completed">{{ working.length ? 'Прогресс сохранён. Пройди оставшиеся слова ещё раз.' : 'В работе больше нет слов. Можно добавить новые из словаря.' }}</p>
+          <p v-else>В словаре открой «Новые» и перенеси нужные слова в работу кнопкой →. Здесь появится колода.</p>
+          <button v-if="working.length" class="button primary" @click="startRound">{{ completed?'Ещё круг':'Начать круг' }}</button>
+          <RouterLink class="button" to="/words">Открыть словарь</RouterLink>
+        </div>
+      </ContentPanel>
+    </div>
+  </section>
 </template>

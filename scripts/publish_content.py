@@ -68,6 +68,14 @@ def published_snapshot():
         return json.load(response)
 
 
+def validate_content_push(remote):
+    # The scheduled permission covers content, including retries, never arbitrary
+    # local app commits. Inspect every commit, not just the final combined diff.
+    names = set(git("log", "--format=", "--name-only", f"{remote}..HEAD").splitlines()) - {""}
+    if names - {"content/course.json"}:
+        raise RuntimeError("Есть неотправленные изменения приложения. Вечерняя задача отправляет только учебный снимок.")
+
+
 def mark():
     state = read_state()
     state.update(pending=True, marked_at=now(), source_hash=fingerprint())
@@ -120,6 +128,7 @@ def publish(first_release=False):
         remote = git("ls-remote", "origin", "refs/heads/main").split()[0]
         unpushed = git("rev-parse", "HEAD") != remote
         if unpushed:
+            validate_content_push(remote)
             git("push", "origin", "main")
         wait_for_site(merged)
     else:

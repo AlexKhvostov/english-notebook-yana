@@ -31,6 +31,7 @@ class PublicationTests(unittest.TestCase):
             write("progress/topics.md", """| Ключ | Форма | Когда | Пример | Связь |
 |---|---|---|---|---|
 | need-to | I need to … | Дела | I need to go. | — |
+| my-name-is | My name is … | Знакомство | My name is Yana. | — |
 
 | Демоключ | Форма | Когда | Пример |
 |---|---|---|---|
@@ -40,8 +41,9 @@ class PublicationTests(unittest.TestCase):
             lesson = dict(title="Example", situations="Tea", result="Independent answer",
                           practice="New situation", words=["tea"], patterns=["need-to"], review=["tea"], interests=["Кино"])
             for day, ident, demo in [("2026-12-12", "L001", True), ("2026-12-13", "L002", False)]:
+                data = {**lesson, "demo": demo, "patterns": ["my-name-is"] if demo else ["need-to"]}
                 write(f"lessons/2026/{day}.md", f"# {ident}\n\n## Для приложения\n\n```json\n" +
-                      json.dumps({**lesson, "demo": demo}) + "\n```\n")
+                      json.dumps(data) + "\n```\n")
             write("homework/2026/2026-12-13.md",
                   "## Три ситуации без готового ответа\n\n1. Ask for tea.\n2. Explain a plan.\n3. Offer help.\n")
             with patch.object(exporter, "ROOT", root):
@@ -55,8 +57,12 @@ class PublicationTests(unittest.TestCase):
             self.assertEqual(actual["interests"], ["Кино"])
             self.assertEqual(snapshot["profile"]["interests"], ["Кино"])
             self.assertNotIn("Private notes", json.dumps(snapshot))
-            self.assertTrue(all(item["initialStage"] == "new"
-                                for group in ("words", "patterns") for item in snapshot[group]))
+            self.assertTrue(all(item["initialStage"] == "new" for item in snapshot["words"]))
+            patterns = {item["id"]: item for item in snapshot["patterns"]}
+            self.assertEqual(patterns["need-to"]["status"], "в работе")
+            self.assertEqual(patterns["need-to"]["practiceDays"], 1)
+            self.assertEqual(patterns["my-name-is"]["status"], "новая")
+            self.assertNotIn("practiceDays", patterns["my-name-is"])
 
     def test_merge_preserves_initial_state_and_adds_new_content(self):
         old = {"words": [dict(id="tea", en="tea", status="в работе", initialStage="archived")],
@@ -101,6 +107,13 @@ class PublicationTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 publisher.publish()
             build.assert_not_called()
+
+    def test_nightly_retry_cannot_push_unrelated_app_commits(self):
+        with patch.object(publisher, "git", return_value="content/course.json\nsrc/App.vue"):
+            with self.assertRaisesRegex(RuntimeError, "изменения приложения"):
+                publisher.validate_content_push("abc")
+        with patch.object(publisher, "git", return_value="content/course.json\ncontent/course.json"):
+            publisher.validate_content_push("abc")
 
 
 if __name__ == "__main__":

@@ -191,36 +191,50 @@
   .profile-interests small {font-size:12px;color:#52665d}
   @media(max-width:359px){.recall-actions{gap:2px}.study-item-line{padding-inline:4px;gap:2px}.study-disclosure strong{font-size:16px}.profile-facts{grid-template-columns:1fr}}
 
-  .swipe-view {gap:10px;max-width:540px;margin-inline:auto}
-  .swipe-announcement {min-height:20px;font-size:13px;color:#426053;text-align:center}
-  .swipe-round-count {display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);padding-inline:8px}
-  .swipe-stage {padding:12px 12px 18px;overflow:hidden;position:relative;isolation:isolate}
-  .swipe-stage::before,.swipe-stage::after {content:"";position:absolute;z-index:-1;inset:20px 20px 13px;border:1px solid #c9d6cf;border-radius:24px;background:#e1ebe4;transform:rotate(2deg)}
-  .swipe-stage::after {inset:22px 24px 10px;transform:rotate(-2deg);background:#eef0e8}
-  .swipe-card {position:relative;min-width:0;border:1px solid #bdcfc4;border-radius:23px;background:linear-gradient(155deg,#fffdf5,#edf6ef);box-shadow:0 8px 24px #193a2820;touch-action:pan-y;user-select:none;overflow:hidden;transform-origin:center 80%}
-  .swipe-card-top {padding:18px 20px 0}
-  .swipe-streak-copy {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:650;color:#4c695a}
-  .swipe-progress {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:8px}
-  .swipe-progress span {height:6px;border-radius:9px;background:#d7e1d7}
+
+  .app-shell.is-swipe {position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;padding-top:env(safe-area-inset-top);background:var(--desk)}
+  .is-swipe header {width:100%;padding:4px 12px;min-height:30px;border:0}
+  .is-swipe .brand {font-size:12px;gap:5px;letter-spacing:-.02em}
+  .is-swipe .brand-mark {width:19px;height:19px;border-radius:6px;font-size:13px}
+  .is-swipe main {width:100%;padding:4px max(10px,env(safe-area-inset-left),env(safe-area-inset-right)) 8px;min-height:0;overflow:hidden}
+  .is-swipe nav {position:static;inset:auto}
+  .swipe-screen {height:100%;min-height:0;max-width:500px;margin-inline:auto;display:flex;flex-direction:column;gap:8px;position:relative}
+  .swipe-toolbar {display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;position:relative}
+  .swipe-toolbar h1 {font-size:21px;margin:0;line-height:1.2}
+  .training-direction.is-compact {gap:0}
+  .training-direction.is-compact>span {display:none}
+  .is-compact .direction-options {padding:2px;border-radius:8px}
+  .is-compact .direction-options button {min-height:30px;padding:5px 10px;font-size:12px;border-radius:6px}
+  .swipe-help-button {min-height:32px;min-width:32px;border:1px solid #bac6cd;background:#fff;border-radius:50%;font-size:15px;font-weight:650}
+  .swipe-help {position:absolute;z-index:5;right:0;top:calc(100% + 7px);width:min(340px,100%);padding:14px;border:1px solid #b8c6bd;border-radius:12px;background:#fffef7;box-shadow:0 8px 24px #1a392828;font-size:13px;line-height:1.5;display:grid;gap:9px}
+  .swipe-screen>.save-error {flex:none;font-size:12px;padding:6px}
+  .swipe-stage {flex:1;min-height:0;position:relative;isolation:isolate;overflow:hidden;padding:5px 6px 9px}
+  .swipe-stage::before,.swipe-stage::after {content:"";position:absolute;z-index:-1;inset:10px 14px 3px;border:1px solid #c9d6cf;border-radius:23px;background:#e1ebe4;transform:rotate(1deg)}
+  .swipe-stage::after {inset:13px 18px 1px;transform:rotate(-1deg);background:#eef0e8}
+  .swipe-card {position:relative;width:100%;height:100%;display:flex;flex-direction:column;min-width:0;min-height:0;border:1px solid #bdcfc4;border-radius:22px;background:linear-gradient(155deg,#fffdf5,#edf6ef);box-shadow:0 5px 18px #193a2818;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;transform-origin:center 80%;cursor:grab}
+  .swipe-card:active {cursor:grabbing}
+  .swipe-card-top {display:flex;align-items:center;gap:8px;padding:12px 16px 2px;flex:none;height:30px;color:#52715e}
+  .swipe-streak-count {font-size:11px;font-weight:650;font-variant-numeric:tabular-nums}
+  .swipe-progress {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;flex:1;min-width:35px}
+  .swipe-progress span {height:3px;border-radius:5px;background:#d7e1d7}
   .swipe-progress span.filled {background:#437a5e}
-  .swipe-last-step {margin-top:8px;font-size:12px;color:#346a4c;text-align:center}
-  .swipe-reveal {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;min-height:235px;width:100%;padding:28px 24px;border:0;background:transparent;touch-action:pan-y;text-align:center}
-  .swipe-word {font-size:clamp(29px,7vw,42px);line-height:1.18;letter-spacing:-.035em;max-width:100%;overflow-wrap:anywhere}
-  .swipe-reveal small {font-size:12px;font-weight:400;color:#6d7e71}
-  .is-revealed .swipe-reveal {min-height:115px;padding-block:22px 12px;gap:10px}
-  .swipe-answer {display:grid;gap:16px;padding:4px 20px 22px;text-align:center}
-  .swipe-translation {font-size:23px;line-height:1.25;font-weight:650;color:#315c47}
-  .swipe-answer .quote {text-align:left;font-size:18px;background:#ffffff80}
-  .swipe-answer .actions {justify-content:center}
-  .swipe-answer .button {font-size:13px;background:#ffffffb0}
-  .swipe-card-foot {display:flex;justify-content:space-between;gap:10px;border-top:1px solid #d4dfd2;padding:13px 18px;font-size:12px;color:#7d5b4c}
-  .swipe-card-foot span:last-child {color:#397153}
-  .swipe-grade-buttons {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-inline:12px}
-  .swipe-grade-buttons .button {min-height:50px;border-radius:12px}
-  .swipe-stamp {position:absolute;z-index:1;top:78px;padding:7px 10px;border:2px solid currentColor;border-radius:8px;font-size:17px;font-weight:750;text-transform:uppercase;pointer-events:none;background:#fffdf5e8}
+  .swipe-last-step {min-width:39px;font-size:10px;text-align:right;white-space:nowrap}
+  .swipe-card-content {display:grid;grid-template-rows:minmax(65px,.8fr) minmax(0,1.2fr);gap:8px;flex:1;min-height:0;padding:10px 18px 18px}
+  .swipe-reveal {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;min-width:0;min-height:0;padding:12px 0;border:0;background:transparent;touch-action:none;text-align:center;cursor:inherit}
+  .swipe-card:not(.is-revealed) .swipe-reveal {grid-row:1/-1}
+  .swipe-word {font-size:clamp(27px,7vw,40px);line-height:1.18;letter-spacing:-.035em;max-width:100%;overflow-wrap:anywhere}
+  .swipe-reveal small {font-size:11px;font-weight:400;color:#6d7e71}
+  .swipe-answer {display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:0;overflow:auto;text-align:center;scrollbar-width:thin}
+  .swipe-translation {font-size:clamp(18px,4.9vw,25px);line-height:1.25;font-weight:650;color:#315c47}
+  .swipe-answer .quote {text-align:left;font-size:17px;background:#ffffff80}
+  .swipe-answer .actions {justify-content:center;gap:6px;flex:none}
+  .swipe-answer .button {font-size:12px;background:#ffffffb0;min-height:40px;padding:6px 8px}
+  .swipe-grade-buttons {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:none;padding:0 4px}
+  .swipe-grade-buttons .button {min-height:46px;border-radius:12px;font-size:13px}
+  .swipe-stamp {position:absolute;z-index:1;top:40px;padding:6px 9px;border:2px solid currentColor;border-radius:8px;font-size:16px;font-weight:750;text-transform:uppercase;pointer-events:none;background:#fffdf5e8}
   .stamp-yes {right:18px;color:#35714e;transform:rotate(9deg)}
   .stamp-no {left:18px;color:#a26445;transform:rotate(-9deg)}
-  .swipe-keyboard-note {font-size:11px;color:var(--muted);text-align:center}
-  @media (hover:hover) and (pointer:fine){.swipe-reveal:hover{background:#ffffff35}}
+  .swipe-empty {display:grid;align-content:center;flex:1;min-height:0;overflow:auto;padding:10px 5px}
+  @media (hover:hover) and (pointer:fine){.swipe-reveal:hover{background:#ffffff20}}
   @media (prefers-reduced-motion:reduce){.swipe-stage::before,.swipe-stage::after,.swipe-stamp{transform:none}}
-  @media (max-width:359px){nav a{font-size:9px}.swipe-stage{padding-inline:4px}.swipe-grade-buttons{padding-inline:4px;gap:6px}.swipe-reveal{padding-inline:18px}.swipe-card-top{padding-inline:16px}}
+  @media (max-width:359px){nav a{font-size:9px}.swipe-screen{gap:6px}.swipe-card-content{padding-inline:13px}.swipe-card-top{padding-inline:13px}.is-compact .direction-options button{padding-inline:8px}.swipe-grade-buttons .button{font-size:12px}}

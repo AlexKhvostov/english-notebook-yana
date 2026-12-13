@@ -38,6 +38,21 @@ test('a miss breaks the consecutive series; five new successes unlock manual arc
   assert.equal(store.record('words','tea',false).snapshot.words.tea,'archived')
 })
 
+test('real lesson updates activate seeded new cards without resetting personal choices', () => {
+  const {store,storage} = fixture()
+  store.setStage('words','water','working')
+  const legacy=JSON.parse(storage.getItem(storageKey))
+  legacy.patterns.tea='archived'
+  storage.setItem(storageKey,JSON.stringify(legacy))
+  const taught = {words:catalogs.words.map(item=>({...item,status:'в работе',initialStage:'new'})),
+    patterns:[{id:'tea',status:'в работе',initialStage:'new'}]}
+  const next=createProgressStore(storage,taught).initialize()
+  assert.equal(next.words.tea,'working')
+  assert.equal(next.words.water,'working')
+  assert.equal(next.patterns.tea,'archived')
+  assert.deepEqual(next.recall,{words:{},patterns:{}})
+})
+
 test('directions share a series; catalogs are separate; interleaved tab writes are retained', () => {
   const {store,storage} = fixture()
   const otherTab = createProgressStore(storage,catalogs)

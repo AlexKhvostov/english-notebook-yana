@@ -34,6 +34,14 @@ export function createProgressStore(storage, catalogs) {
     let changed = false
     for (const tab of ['words', 'patterns']) {
       for (const item of catalogs[tab]) {
+        // Seeded new cards become usable after actual lessons. Personal working
+        // and archived choices still take priority over content updates.
+        const practised = ['в работе', 'на проверке', 'закреплена'].includes(item.status)
+        if (practised && (!current[tab][item.id] || current[tab][item.id] === 'new')) {
+          current[tab][item.id] = 'working'
+          changed = true
+          continue
+        }
         if (current[tab][item.id]) continue
         current[tab][item.id] = item.initialStage || (item.status === 'новая' ? 'new' : 'working')
         changed = true
